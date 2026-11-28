@@ -1,0 +1,4 @@
+---
+base_user: michal
+base_user_pubkey: "{{ lookup('ansible.builtin.file', '~/.ssh/home-lab_ed25519.pub') }}"
+base_permit_root_login: "no"

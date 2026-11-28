@@ -1,0 +1,6 @@
+---
+- name: Bootstrap access on every host
+  hosts: all
+  become: true
+  roles:
+    - base

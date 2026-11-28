@@ -19,6 +19,7 @@ On Linux, or in WSL on Windows (Ansible does not run on Windows itself):
 ```
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/ansible-galaxy collection install -r requirements.yml
 cp .env.example .env
 .venv/bin/ansible all -m ping
 ```

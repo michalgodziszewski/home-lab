@@ -1,0 +1,2 @@
+---
+base_permit_root_login: prohibit-password
