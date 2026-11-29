@@ -38,3 +38,15 @@
     mode: "0644"
     validate: /usr/sbin/sshd -t -f %s
   notify: Reload sshd
+
+- name: Ensure the hostname is the inventory name
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+  when: base_manage_hostname
+
+- name: Ensure the hostname resolves to the loopback
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: "127.0.1.1 {{ inventory_hostname }}"
+  when: base_manage_hostname

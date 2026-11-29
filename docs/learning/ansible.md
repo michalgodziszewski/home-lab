@@ -226,3 +226,97 @@ nothing.
 
 - `visudo -cf %s` for sudoers: a broken file would stop `sudo` for everyone.
 - `sshd -t -f %s` for SSH settings: a broken file could stop new logins.
+
+## Roles say how, playbooks say what goes where (HL-1 T03)
+
+Every lasting state lives in a role that does one thing; a playbook only gives roles to hosts.
+`ansible/playbooks/proxmox.yml` gives the group `proxmox` two roles, run in this order:
+
+```yaml
+- name: Configure the Proxmox host
+  hosts: proxmox
+  become: true
+  roles:
+    - proxmox_guests
+    - proxmox_backup
+```
+
+A step that runs once and leaves no state behind (moving a folder on the Drive, removing the files of an old name)
+is not written into a playbook: it is run by hand and recorded in the change's Journal.
+
+## Where variables live, and which one wins
+
+| Place | Holds | Example |
+|---|---|---|
+| `roles/<role>/defaults/main.yml` | the role's settings, lowest priority | `base_manage_hostname: true` |
+| `inventory/group_vars/<group>.yml` | everything for the hosts of a group | `proxmox.yml`, `lxc.yml`: `base_manage_hostname: false` |
+| `inventory/host_vars/<host>.yml` | one host's own values | `pve.yml`: the guests and their names |
+
+The more specific place wins: defaults < `group_vars/all` < `group_vars/<group>` < `host_vars/<host>`. So `base`
+sets the hostname on `workstation` (nothing overrides `true`) and skips `pve` and `pihole`.
+
+An ad-hoc command does not load roles, so it does not see their defaults: `ansible workstation -m debug -a
+var=base_manage_hostname` prints `undefined`, though the variable is `true` inside a play.
+
+## `when`
+
+`when:` runs a task only when the condition is true; otherwise the task is `skipping`:
+
+```yaml
+- name: Ensure the hostname is the inventory name
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+  when: base_manage_hostname
+```
+
+`inventory_hostname` is the host's name in `hosts.yml`. A condition that contains `: ` is quoted whole, or YAML
+reads it as a new key: `when: "'hostname: ' ~ item.item.value not in item.stdout_lines"`. `~` joins text in
+Jinja2.
+
+## Loops and `register`
+
+```yaml
+- name: Read the configuration of each container
+  ansible.builtin.command: pct config {{ item.key }}
+  loop: "{{ proxmox_guests_lxc | dict2items }}"
+  register: proxmox_guests_lxc_config
+  changed_when: false
+  check_mode: false
+```
+
+- `loop` repeats the task for each element, available as `item`; `dict2items` turns `{200: pihole}` into
+  `[{key: 200, value: pihole}]`.
+- `register` stores the result; with a loop the results are a list in `.results`, and each result keeps its
+  element under `item`.
+- A loop over the results of a loop nests: in the handler that loops over the renames, the VMID is
+  `item.item.item.key` — the rename's result, the read's result, the original element.
+- `changed_when: false` says the command only reads; `check_mode: false` runs it for real even under `--check`, so
+  the dry run knows the current state.
+
+## Templates
+
+`template` is `copy` that first fills in `{{ variables }}` (Jinja2); the source ends in `.j2`. The sync script in
+`roles/proxmox_backup/templates/` has variables only in its header; the bash below is wrapped in
+`{% raw %} … {% endraw %}`, because bash's `${#BACKUPS[@]}` contains `{#`, which Jinja2 reads as the start of a
+comment (`Missing end of comment tag`).
+
+| Module | Wanted state | A detail that matters |
+|---|---|---|
+| `hostname` | the machine's hostname | sets it at once and in `/etc/hostname` |
+| `lineinfile` | one line in a file | `regexp:` finds the line to replace; without a match `line:` is added at the end |
+| `template` | a file built from a template | reports `ok` when the result already matches |
+| `systemd_service` | a unit enabled and started | `daemon_reload: true` makes systemd read new unit files |
+
+## More about handlers
+
+- `meta: flush_handlers` runs the notified handlers at that point instead of at the end of the play. It runs all
+  of them, those of earlier roles too.
+- A handler is notified only by a task that changed something. In `--check` a `command` task does not run, so its
+  handler is never notified and never tested: a handler's mistake shows only in the real run.
+- When a run fails, the pending notifications are lost. A second run finds the state already changed, notifies
+  nothing, and the restart or reload has to be done by hand.
+
+## `ignore_errors` in check mode
+
+`ignore_errors: "{{ ansible_check_mode }}"` lets a task fail only in a dry run. It is used on enabling a timer whose
+file the dry run only pretended to write; in the real run any error stops the play.

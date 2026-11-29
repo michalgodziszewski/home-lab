@@ -1,0 +1,3 @@
+---
+proxmox_backup_offsite_vmid: 200
+proxmox_backup_offsite_name: pihole

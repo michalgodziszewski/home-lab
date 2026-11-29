@@ -1,0 +1,5 @@
+---
+proxmox_guests_lxc:
+  200: pihole
+proxmox_guests_vm:
+  101: workstation

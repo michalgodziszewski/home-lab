@@ -1,0 +1,7 @@
+---
+- name: Restart the renamed containers
+  ansible.builtin.command: pct reboot {{ item.item.item.key }}
+  loop: "{{ proxmox_guests_lxc_renamed.results | selectattr('changed') }}"
+  loop_control:
+    label: "{{ item.item.item.key }}"
+  changed_when: true

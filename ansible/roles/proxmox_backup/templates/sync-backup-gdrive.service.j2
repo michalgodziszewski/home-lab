@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync {{ proxmox_backup_offsite_name }} Proxmox backups to encrypted Google Drive
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=DRY_RUN=0
+ExecStart=/usr/local/sbin/sync-{{ proxmox_backup_offsite_name }}-backup-gdrive.sh

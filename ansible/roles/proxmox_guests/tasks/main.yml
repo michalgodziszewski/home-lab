@@ -1,0 +1,36 @@
+---
+- name: Read the configuration of each container
+  ansible.builtin.command: pct config {{ item.key }}
+  loop: "{{ proxmox_guests_lxc | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: proxmox_guests_lxc_config
+  changed_when: false
+  check_mode: false
+
+- name: Ensure each container carries its service name
+  ansible.builtin.command: pct set {{ item.item.key }} --hostname {{ item.item.value }}
+  loop: "{{ proxmox_guests_lxc_config.results }}"
+  loop_control:
+    label: "{{ item.item.key }} -> {{ item.item.value }}"
+  when: "'hostname: ' ~ item.item.value not in item.stdout_lines"
+  register: proxmox_guests_lxc_renamed
+  changed_when: true
+  notify: Restart the renamed containers
+
+- name: Read the configuration of each VM
+  ansible.builtin.command: qm config {{ item.key }}
+  loop: "{{ proxmox_guests_vm | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: proxmox_guests_vm_config
+  changed_when: false
+  check_mode: false
+
+- name: Ensure each VM carries its service name
+  ansible.builtin.command: qm set {{ item.item.key }} --name {{ item.item.value }}
+  loop: "{{ proxmox_guests_vm_config.results }}"
+  loop_control:
+    label: "{{ item.item.key }} -> {{ item.item.value }}"
+  when: "'name: ' ~ item.item.value not in item.stdout_lines"
+  changed_when: true

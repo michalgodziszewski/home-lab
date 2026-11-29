@@ -1,0 +1,7 @@
+---
+- name: Configure the Proxmox host
+  hosts: proxmox
+  become: true
+  roles:
+    - proxmox_guests
+    - proxmox_backup
