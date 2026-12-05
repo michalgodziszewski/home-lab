@@ -1,3 +1,10 @@
 ---
+proxmox_backup_job_id: ""
+proxmox_backup_job_vmids: []
+proxmox_backup_job_schedule: "Sun 03:00"
+proxmox_backup_job_storage: local-sata
+proxmox_backup_job_keep_last: 2
+
 proxmox_backup_offsite_vmid: 200
 proxmox_backup_offsite_name: pihole
+proxmox_backup_offsite_keep: 2

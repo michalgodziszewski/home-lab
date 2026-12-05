@@ -1,4 +1,26 @@
 ---
+- name: Read the weekly backup job
+  ansible.builtin.command: pvesh get /cluster/backup/{{ proxmox_backup_job_id }} --output-format json
+  register: proxmox_backup_job
+  changed_when: false
+  check_mode: false
+
+- name: Ensure the weekly backup job covers the guests and keeps the set number of copies
+  ansible.builtin.command: >-
+    pvesh set /cluster/backup/{{ proxmox_backup_job_id }}
+    --vmid {{ proxmox_backup_job_vmids | join(',') }}
+    --schedule "{{ proxmox_backup_job_schedule }}"
+    --storage {{ proxmox_backup_job_storage }}
+    --prune-backups keep-last={{ proxmox_backup_job_keep_last }}
+  vars:
+    proxmox_backup_job_now: "{{ proxmox_backup_job.stdout | from_json }}"
+  when: >-
+    proxmox_backup_job_now.vmid != proxmox_backup_job_vmids | join(',')
+    or proxmox_backup_job_now.schedule != proxmox_backup_job_schedule
+    or proxmox_backup_job_now.storage != proxmox_backup_job_storage
+    or proxmox_backup_job_now['prune-backups']['keep-last'] | string != proxmox_backup_job_keep_last | string
+  changed_when: true
+
 - name: Ensure the off-site sync script is in place
   ansible.builtin.template:
     src: sync-backup-gdrive.sh.j2

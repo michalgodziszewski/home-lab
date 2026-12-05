@@ -1,61 +1,79 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VMID="{{ proxmox_backup_offsite_vmid }}"
-KEEP="7"
-
-SRC="/mnt/pve/local-sata/dump"
-STAGING="/tmp/pve-backup-staging/{{ proxmox_backup_offsite_name }}"
-REMOTE="gbackup:{{ proxmox_backup_offsite_name }}"
+readonly VMID="{{ proxmox_backup_offsite_vmid }}"
+readonly KEEP="{{ proxmox_backup_offsite_keep }}"
+readonly SRC="/mnt/pve/{{ proxmox_backup_job_storage }}/dump"
+readonly STAGING="/mnt/pve/{{ proxmox_backup_job_storage }}/offsite-staging/{{ proxmox_backup_offsite_name }}"
+readonly REMOTE="gbackup:{{ proxmox_backup_offsite_name }}"
 {% raw %}
-echo "==> Preparing staging directory: ${STAGING}"
-rm -rf "${STAGING}"
-mkdir -p "${STAGING}"
+usage() {
+  echo "usage: ${0##*/}  (no arguments; DRY_RUN=0 uploads, anything else is a dry run)" >&2
+}
 
-echo "==> Selecting latest ${KEEP} backup archive(s) for VMID ${VMID}"
+fail() {
+  echo "ERROR: $*" >&2
+  exit 1
+}
 
-mapfile -t BACKUPS < <(
+require_tools() {
+  local tool
+  for tool in find sort head cut ln rclone; do
+    command -v "${tool}" >/dev/null || fail "missing tool: ${tool}"
+  done
+}
+
+cleanup() {
+  rm -rf "${STAGING}"
+}
+
+latest_archives() {
   find "${SRC}" -maxdepth 1 -type f -name "vzdump-lxc-${VMID}-*.tar.zst" -printf '%T@ %p\n' \
     | sort -nr \
     | head -n "${KEEP}" \
     | cut -d' ' -f2-
-)
+}
 
-if [ "${#BACKUPS[@]}" -eq 0 ]; then
-  echo "ERROR: No backup archives found for VMID ${VMID} in ${SRC}"
-  exit 1
-fi
+stage() {
+  local archive file
+  for archive in "$@"; do
+    for file in "${archive}" "${archive}.notes" "${archive%.tar.zst}.log"; do
+      if [[ -f "${file}" ]]; then
+        ln "${file}" "${STAGING}/"
+        echo "==> Staged ${file##*/}"
+      fi
+    done
+  done
+}
 
-for archive in "${BACKUPS[@]}"; do
-  echo "==> Adding archive: ${archive}"
-  cp -a "${archive}" "${STAGING}/"
-
-  notes="${archive}.notes"
-  if [ -f "${notes}" ]; then
-    echo "==> Adding notes: ${notes}"
-    cp -a "${notes}" "${STAGING}/"
+upload() {
+  local flags=(--drive-use-trash=false -v)
+  if [[ "${DRY_RUN:-1}" != "0" ]]; then
+    echo "==> Dry run: nothing is uploaded or deleted"
+    flags+=(--dry-run)
   fi
+  rclone sync "${STAGING}/" "${REMOTE}" "${flags[@]}"
+}
 
-  log="${archive%.tar.zst}.log"
-  if [ -f "${log}" ]; then
-    echo "==> Adding log: ${log}"
-    cp -a "${log}" "${STAGING}/"
+main() {
+  if (( $# > 0 )); then
+    usage
+    exit 2
   fi
-done
+  require_tools
 
-echo "==> Files prepared for upload:"
-ls -lh "${STAGING}"
+  local backups
+  mapfile -t backups < <(latest_archives)
+  (( ${#backups[@]} > 0 )) || fail "no backup of guest ${VMID} in ${SRC}"
 
-RCLONE_FLAGS=(-P)
+  cleanup
+  mkdir -p "${STAGING}"
+  trap cleanup EXIT
 
-if [ "${DRY_RUN:-1}" = "1" ]; then
-  echo "==> Running rclone in DRY-RUN mode"
-  RCLONE_FLAGS+=(--dry-run)
-else
-  echo "==> Running rclone REAL sync"
-fi
+  stage "${backups[@]}"
+  upload
+  echo "==> Done"
+}
 
-rclone sync "${STAGING}/" "${REMOTE}" "${RCLONE_FLAGS[@]}"
-
-echo "==> Done"
+main "$@"
 {% endraw %}
