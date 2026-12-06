@@ -9,7 +9,9 @@ long run. Everything here describes the lab as it is now; how it got there is in
 - [Hosts](hosts/README.md) — one page per machine
 - [Security](security/README.md) — the firewall, access, the expected ports
 - [Runbooks](runbooks/README.md) — what to do when: backups, restores, updates
-- [Learning](learning/README.md) — the tools explained on the lab's own examples
+
+The tools the lab uses — SSH, Ansible, Proxmox, systemd, Bash — are explained on the lab's own examples in the
+learning site, [http://192.168.0.150:5175](http://192.168.0.150:5175/).
 
 ## Writing the documentation
 

@@ -25,7 +25,8 @@ cp .env.example .env
 npm ci --prefix docs
 ```
 
-The machines accept the lab's SSH key `~/.ssh/home-lab_ed25519`; see `docs/learning/ssh/keys.md`.
+The machines accept the lab's SSH key `~/.ssh/home-lab_ed25519`; how SSH keys work is explained in the learning site
+(`http://192.168.0.150:5175/linux/ssh/keys`).
 
 The checks, before every commit:
 
