@@ -1,0 +1,16 @@
+---
+- name: Ensure the package lists are fresh
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ updates_cache_valid_time }}"
+  changed_when: false
+
+- name: Read the packages waiting for an upgrade
+  ansible.builtin.command: apt list --upgradable
+  register: updates_upgradable
+  changed_when: false
+  check_mode: false
+
+- name: Remember the packages waiting for an upgrade
+  ansible.builtin.set_fact:
+    updates_pending: "{{ updates_upgradable.stdout_lines | select('search', '/') | list }}"

@@ -1,0 +1,4 @@
+---
+proxmox_snapshots_name: pre-update
+proxmox_snapshots_lxc: {}
+proxmox_snapshots_vm: {}

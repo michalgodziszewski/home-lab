@@ -1,0 +1,61 @@
+---
+- name: Ensure the list of waiting upgrades is known
+  ansible.builtin.import_tasks: pending.yml
+
+- name: Ensure every package is at its newest version
+  ansible.builtin.apt:
+    upgrade: dist
+  when: updates_pending | length > 0
+
+- name: Ensure packages nothing depends on any more are removed
+  ansible.builtin.apt:
+    autoremove: true
+
+- name: Read whether the system asks for a reboot
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: updates_reboot_flag
+
+- name: Read the packages that ask for a reboot
+  ansible.builtin.command: cat /var/run/reboot-required.pkgs
+  when: updates_reboot_flag.stat.exists
+  register: updates_reboot_packages
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Read the running kernel
+  ansible.builtin.command: uname -r
+  when: ansible_virtualization_type != 'lxc'
+  register: updates_running_kernel
+  changed_when: false
+  check_mode: false
+
+- name: Read the newest installed kernel
+  ansible.builtin.shell: set -o pipefail && ls /boot | sed -n 's/^vmlinuz-//p' | sort -V | tail -n 1
+  args:
+    executable: /bin/bash
+  when: ansible_virtualization_type != 'lxc'
+  register: updates_newest_kernel
+  changed_when: false
+  check_mode: false
+
+- name: Remember why a reboot is needed
+  ansible.builtin.set_fact:
+    updates_reboot_reasons: "{{ [updates_reason_packages, updates_reason_kernel] | select | list }}"
+  vars:
+    updates_reason_packages: >-
+      {{ ('packages ask for it: '
+          ~ ((updates_reboot_packages.stdout_lines | default([]) | unique | join(', ')) or 'not named'))
+         if updates_reboot_flag.stat.exists else '' }}
+    updates_reason_kernel: >-
+      {{ ('kernel ' ~ updates_newest_kernel.stdout ~ ' is installed, ' ~ updates_running_kernel.stdout ~ ' runs')
+         if (updates_newest_kernel.stdout | default('') | length > 0
+             and updates_newest_kernel.stdout != updates_running_kernel.stdout)
+         else '' }}
+
+- name: Report whether a reboot is needed
+  ansible.builtin.debug:
+    msg: >-
+      {{ inventory_hostname }}: reboot
+      {{ ('needed (' ~ (updates_reboot_reasons | join('; ')) ~ ')') if updates_reboot_reasons else 'not needed' }}

@@ -1,0 +1,50 @@
+---
+- name: Read the snapshots of each container with upgrades waiting
+  ansible.builtin.command: pct listsnapshot {{ item.key }}
+  loop: "{{ proxmox_snapshots_lxc | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} {{ item.value }}"
+  when: hostvars[item.value].updates_pending | default([]) | length > 0
+  register: proxmox_snapshots_lxc_list
+  changed_when: false
+  check_mode: false
+
+- name: Ensure the previous snapshot of each such container is gone
+  ansible.builtin.command: pct delsnapshot {{ item.item.key }} {{ proxmox_snapshots_name }}
+  loop: "{{ proxmox_snapshots_lxc_list.results | selectattr('stdout', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: proxmox_snapshots_name in item.stdout
+  changed_when: true
+
+- name: Ensure each such container has a fresh snapshot
+  ansible.builtin.command: pct snapshot {{ item.item.key }} {{ proxmox_snapshots_name }}
+  loop: "{{ proxmox_snapshots_lxc_list.results | selectattr('stdout', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  changed_when: true
+
+- name: Read the snapshots of each VM with upgrades waiting
+  ansible.builtin.command: qm listsnapshot {{ item.key }}
+  loop: "{{ proxmox_snapshots_vm | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} {{ item.value }}"
+  when: hostvars[item.value].updates_pending | default([]) | length > 0
+  register: proxmox_snapshots_vm_list
+  changed_when: false
+  check_mode: false
+
+- name: Ensure the previous snapshot of each such VM is gone
+  ansible.builtin.command: qm delsnapshot {{ item.item.key }} {{ proxmox_snapshots_name }}
+  loop: "{{ proxmox_snapshots_vm_list.results | selectattr('stdout', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when: proxmox_snapshots_name in item.stdout
+  changed_when: true
+
+- name: Ensure each such VM has a fresh snapshot
+  ansible.builtin.command: qm snapshot {{ item.item.key }} {{ proxmox_snapshots_name }}
+  loop: "{{ proxmox_snapshots_vm_list.results | selectattr('stdout', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  changed_when: true

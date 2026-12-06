@@ -1,0 +1,32 @@
+---
+- name: Ensure the Proxmox no-subscription repository is enabled
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/proxmox.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: http://download.proxmox.com/debian/pve
+      Suites: trixie
+      Components: pve-no-subscription
+      Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+
+- name: Ensure the enterprise repositories, which need a subscription, are disabled
+  ansible.builtin.copy:
+    dest: "/etc/apt/sources.list.d/{{ item.file }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: {{ item.uri }}
+      Suites: trixie
+      Components: {{ item.component }}
+      Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+      Enabled: false
+  loop:
+    - { file: pve-enterprise.sources, uri: "https://enterprise.proxmox.com/debian/pve", component: pve-enterprise }
+    - { file: ceph.sources, uri: "https://enterprise.proxmox.com/debian/ceph-squid", component: enterprise }
+  loop_control:
+    label: "{{ item.file }}"

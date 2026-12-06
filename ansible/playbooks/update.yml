@@ -1,0 +1,34 @@
+---
+- name: Find what waits for an upgrade on every host
+  hosts: all
+  become: true
+  tasks:
+    - name: Ensure the list of waiting upgrades is known
+      ansible.builtin.include_role:
+        name: updates
+        tasks_from: pending
+
+- name: Snapshot the guests before they are upgraded
+  hosts: proxmox
+  become: true
+  roles:
+    - proxmox_snapshots
+
+- name: Upgrade the Proxmox host
+  hosts: proxmox
+  become: true
+  roles:
+    - proxmox_repositories
+    - updates
+
+- name: Upgrade the containers
+  hosts: lxc
+  become: true
+  roles:
+    - updates
+
+- name: Upgrade the VMs
+  hosts: vms
+  become: true
+  roles:
+    - updates

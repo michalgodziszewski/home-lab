@@ -4,3 +4,4 @@ One procedure per page: what to do when something has to be checked, restored or
 the Proxmox host (`ssh pve`) unless a step says otherwise.
 
 - [Backup and restore](backup-restore.md) — what is backed up, how to check it, how to bring a guest back
+- [Update every machine](update.md) — the update playbook, undoing an update of a guest, rebooting the host safely
