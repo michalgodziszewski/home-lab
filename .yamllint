@@ -2,6 +2,7 @@ extends: default
 
 ignore: |
   .venv/
+  docs/node_modules/
 
 rules:
   line-length:

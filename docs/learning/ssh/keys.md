@@ -22,7 +22,7 @@ A separate key for the lab can be revoked by removing one line from `authorized_
 else. It has no passphrase, because Ansible must log in without anyone typing; it is protected by living only on
 the workstation VM, readable only by `michal` (mode `600`).
 
-## What we did (HL-1)
+## How the lab's key was set up
 
 1. Made the key on the workstation:
 

@@ -1,0 +1,12 @@
+# Hosts
+
+Every machine of the lab. Guests are named by the service they run; Proxmox commands take the VMID.
+
+| Host | Kind | VMID | Address | Runs |
+|---|---|---|---|---|
+| `pve` | Proxmox VE 9 on a Lenovo ThinkCentre M920q, node `proxmox` | — | 192.168.0.20 | the guests, the backups |
+| `pihole` | LXC container, Ubuntu 24.04 | 200 | 192.168.0.21 | Pi-hole and Unbound: DNS for the LAN |
+| `workstation` | VM, Ubuntu 24.04 | 101 | 192.168.0.150 | Ansible, Docker, the documentation sites |
+
+The router is at 192.168.0.1. Each host gets its own page, with the same sections: hardware, storage, network,
+guests, services, backup, firewall.

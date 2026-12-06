@@ -8,7 +8,7 @@ machines in the long run. Managed with Ansible from the workstation VM.
 | Path | Contents |
 |---|---|
 | `ansible.cfg`, `ansible/` | Ansible settings, the inventory of the machines, playbooks and roles |
-| `docs/` | documentation of the lab; `docs/learning/` explains the tools as the lab uses them |
+| `docs/` | documentation of the lab, one topic per page, served as a site on port 5174; how to write it and run it: `docs/README.md` |
 | `ideas.md` | ideas not planned yet |
 | `.env.example` | the names of the secrets; the values go to the ignored `.env` and to Bitwarden |
 
@@ -22,6 +22,13 @@ python3 -m venv .venv
 .venv/bin/ansible-galaxy collection install -r requirements.yml
 cp .env.example .env
 .venv/bin/ansible all -m ping
+npm ci --prefix docs
 ```
 
-The machines accept the lab's SSH key `~/.ssh/home-lab_ed25519`; see `docs/learning/ssh.md`.
+The machines accept the lab's SSH key `~/.ssh/home-lab_ed25519`; see `docs/learning/ssh/keys.md`.
+
+The checks, before every commit:
+
+```
+. .venv/bin/activate && yamllint . && ansible-lint && npm run build --prefix docs
+```

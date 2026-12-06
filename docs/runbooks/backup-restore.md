@@ -20,8 +20,16 @@ unless a step says otherwise.
 ## Before you need it
 
 The off-site copy is encrypted with the passwords of the rclone crypt remote, kept in `/root/.config/rclone/rclone.conf`
-on the host. If the host is lost, that file is lost with it: keep a copy of the remote's configuration in Bitwarden,
-or the Drive copy cannot be decrypted.
+on the host. If the host is lost, that file is lost with it, so a copy of the `[gbackup]` section and of both
+passwords in plain form is kept in Bitwarden. Take the section from the file itself, not from `rclone config show`,
+which prints `*** ENCRYPTED ***` in place of the passwords:
+
+```
+sudo awk '/^\[/{s=($0=="[gbackup]")} s' /root/.config/rclone/rclone.conf
+sudo rclone reveal "$(sudo awk -F' = ' '/^\[/{s=($0=="[gbackup]")} s && $1=="password"{print $2}' /root/.config/rclone/rclone.conf)"
+```
+
+The same with `password2` for the second password.
 
 ## Check that the backups ran
 
