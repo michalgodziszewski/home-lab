@@ -1,0 +1,13 @@
+# Managed by Ansible: home-lab, role proxmox_firewall
+[OPTIONS]
+
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+[RULES]
+
+IN ACCEPT -source {{ proxmox_firewall_lan }} -p icmp # ping
+{% for rule in item.value %}
+IN ACCEPT -source {{ proxmox_firewall_lan }} -p {{ rule.proto }} -dport {{ rule.port }} # {{ rule.service }}
+{% endfor %}

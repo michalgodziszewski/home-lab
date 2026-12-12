@@ -1,0 +1,13 @@
+# Managed by Ansible: home-lab, role proxmox_firewall
+# The last rule also closes the ports Proxmox opens to the LAN by itself: 3128, 5900-5999, 60000-60050.
+[OPTIONS]
+
+enable: 1
+
+[RULES]
+
+IN ACCEPT -source {{ proxmox_firewall_lan }} -p icmp # ping
+{% for rule in proxmox_firewall_host_ports %}
+IN ACCEPT -source {{ proxmox_firewall_lan }} -p {{ rule.proto }} -dport {{ rule.port }} # {{ rule.service }}
+{% endfor %}
+IN DROP

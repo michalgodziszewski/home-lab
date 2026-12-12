@@ -1,7 +1,9 @@
 # Security
 
-How the lab is closed: the Proxmox firewall rules of the datacenter, the host and every guest, who logs in where and
-how, and the ports a scan from the LAN is expected to find. The rules themselves live in the repository and are
-applied by Ansible.
+How the lab is closed. The rules themselves live in the repository and are applied by Ansible.
 
-The pages come with the firewall.
+- [Firewall](firewall.md) — the open ports of every machine, changing them, getting back in after a lock-out
+
+Every machine has the user `michal`, who logs in with an SSH key and has `sudo` without a password. SSH accepts no
+passwords; `root` logs in with a key on the Proxmox host only. From outside the home, access goes through the
+router's OpenVPN.

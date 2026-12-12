@@ -1,0 +1,49 @@
+---
+- name: Ensure the LAN and the SSH port are set before any rule is written
+  ansible.builtin.assert:
+    that:
+      - proxmox_firewall_lan | length > 0
+      - proxmox_firewall_host_ports | selectattr('port', 'equalto', 22) | list | length > 0
+    fail_msg: "Without proxmox_firewall_lan and port 22 in proxmox_firewall_host_ports the host would lock everyone out"
+    quiet: true
+
+# /etc/pve accepts no mode but 0640, and the template module creates a new file with another one first.
+- name: Ensure each guest has a firewall file to write to
+  ansible.builtin.command:
+    cmd: "touch /etc/pve/firewall/{{ item }}.fw"
+    creates: "/etc/pve/firewall/{{ item }}.fw"
+  loop: "{{ proxmox_firewall_guest_ports.keys() | list }}"
+
+- name: Ensure each guest has its firewall rules
+  ansible.builtin.template:
+    src: guest.fw.j2
+    dest: "/etc/pve/firewall/{{ item.key }}.fw"
+    owner: root
+    group: www-data
+    mode: "0640"
+  loop: "{{ proxmox_firewall_guest_ports | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Ensure the host has its firewall rules
+  ansible.builtin.template:
+    src: host.fw.j2
+    dest: /etc/pve/local/host.fw
+    owner: root
+    group: www-data
+    mode: "0640"
+
+- name: Ensure the firewall is on for the whole datacenter
+  ansible.builtin.template:
+    src: cluster.fw.j2
+    dest: /etc/pve/firewall/cluster.fw
+    owner: root
+    group: www-data
+    mode: "0640"
+
+- name: Ensure the services the host does not need are off
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: "{{ proxmox_firewall_unneeded_units }}"

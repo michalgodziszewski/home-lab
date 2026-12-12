@@ -5,3 +5,4 @@
   roles:
     - proxmox_guests
     - proxmox_backup
+    - proxmox_firewall

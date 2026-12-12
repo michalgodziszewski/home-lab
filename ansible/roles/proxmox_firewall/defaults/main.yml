@@ -1,0 +1,8 @@
+---
+proxmox_firewall_lan: ""
+proxmox_firewall_host_ports: []
+proxmox_firewall_guest_ports: {}
+
+proxmox_firewall_unneeded_units:
+  - rpcbind.socket
+  - rpcbind.service

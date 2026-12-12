@@ -7,3 +7,22 @@ proxmox_backup_job_id: backup-07479dd1-162c
 proxmox_backup_job_vmids: [101, 200]
 proxmox_snapshots_lxc: "{{ proxmox_guests_lxc }}"
 proxmox_snapshots_vm: "{{ proxmox_guests_vm }}"
+proxmox_firewall_lan: 192.168.0.0/24
+proxmox_firewall_host_ports:
+  - {port: 22, proto: tcp, service: SSH}
+  - {port: 8006, proto: tcp, service: Proxmox web UI}
+proxmox_firewall_guest_ports:
+  200:
+    - {port: 22, proto: tcp, service: SSH}
+    - {port: 53, proto: udp, service: DNS}
+    - {port: 53, proto: tcp, service: DNS}
+    - {port: 80, proto: tcp, service: Pi-hole admin page}
+    - {port: 443, proto: tcp, service: Pi-hole admin page}
+  101:
+    - {port: 22, proto: tcp, service: SSH}
+    - {port: 3389, proto: tcp, service: RDP}
+    - {port: 3390, proto: tcp, service: RDP}
+    - {port: 4200, proto: tcp, service: Learning Platform}
+    - {port: 5173, proto: tcp, service: Learning Platform documentation}
+    - {port: 5174, proto: tcp, service: home lab documentation}
+    - {port: 5175, proto: tcp, service: learning site}
