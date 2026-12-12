@@ -8,7 +8,6 @@ Ideas that came up during the work and are not planned yet. A planned idea moves
 - DHCP reservations on the router, so firewall rules can name single devices instead of the whole LAN.
 - A second Pi-hole, so the LAN keeps DNS when one is down.
 - VMs and containers as code with OpenTofu and the Proxmox provider, built from the cloud-init templates.
-- A mini rack for the target six machines, the router, a switch and power; a UPS.
 - An off-site backup of the workstation VM once the Google Drive is enlarged.
 - Generate the `pl_PL.UTF-8` locale on the Proxmox host (`community.general.locale_gen`): the workstation sends
   `LC_*=pl_PL.UTF-8` over SSH (`SendEnv`/`AcceptEnv`), and every `pct`/`qm` call prints a Perl locale warning.

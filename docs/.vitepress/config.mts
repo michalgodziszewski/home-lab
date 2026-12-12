@@ -1,12 +1,18 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, utimesSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { Plugin } from 'vite';
 import { defineConfig, type DefaultTheme } from 'vitepress';
 
-const docs = join(dirname(fileURLToPath(import.meta.url)), '..');
+const configFile = fileURLToPath(import.meta.url);
+const docs = join(dirname(configFile), '..');
 const readme = /(^|\/)README\.md(#.*)?$/;
 const indexLink = /\[([^\]]+)\]\((?!\.\.|\/|[a-z]+:)([^)#\s]+\.md)\)/gi;
+
+function label(text: string): string {
+  return text.replace(/`([^`]+)`/g, '<code>$1</code>');
+}
 
 function sidebar(folder: string, depth: number): DefaultTheme.SidebarItem[] {
   const index = join(docs, folder, 'README.md');
@@ -23,17 +29,37 @@ function sidebar(folder: string, depth: number): DefaultTheme.SidebarItem[] {
     seen.add(path);
     if (readme.test(target)) {
       const child = posix.dirname(path);
-      items.push({ text, link: `/${child}/`, collapsed: depth > 0, items: sidebar(child, depth + 1) });
+      items.push({ text: label(text), link: `/${child}/`, collapsed: depth > 0, items: sidebar(child, depth + 1) });
     } else {
-      items.push({ text, link: `/${path.replace(/\.md$/, '')}` });
+      items.push({ text: label(text), link: `/${path.replace(/\.md$/, '')}` });
     }
   }
   return items;
 }
 
+function rebuildSidebarOnIndexChange(): Plugin {
+  let timer: NodeJS.Timeout | undefined;
+  return {
+    name: 'rebuild-sidebar-on-index-change',
+    configureServer(server) {
+      server.watcher.on('all', (event, file) => {
+        const page = file.endsWith('.md') && !file.includes('node_modules');
+        if (!page || !(readme.test(file) || event === 'add' || event === 'unlink')) {
+          return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const now = new Date();
+          utimesSync(configFile, now, now);
+        }, 300);
+      });
+    },
+  };
+}
+
 export default defineConfig({
   title: 'Home lab',
-  description: 'The home lab: hosts, network, runbooks and what the work teaches',
+  description: 'The home lab: hosts, network, security and runbooks',
   rewrites: (id) => id.replace(readme, '$1index.md'),
   markdown: {
     config: (md) => {
@@ -52,7 +78,10 @@ export default defineConfig({
       });
     },
   },
-  vite: { server: { port: 5174, strictPort: true } },
+  vite: {
+    plugins: [rebuildSidebarOnIndexChange()],
+    server: { port: 5174, strictPort: true, watch: { ignored: ['**/.vitepress/dist/**', '**/.vitepress/cache/**'] } },
+  },
   themeConfig: {
     search: { provider: 'local' },
     outline: [2, 3],

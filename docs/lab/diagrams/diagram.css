@@ -1,0 +1,91 @@
+.diagram {
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  font-family: var(--vp-font-family-base);
+}
+
+.diagram__box,
+.diagram__host {
+  fill: var(--vp-c-bg);
+  stroke: var(--vp-c-border);
+  stroke-width: 1.5;
+}
+
+.diagram__host {
+  fill: var(--vp-c-bg-soft);
+}
+
+.diagram__box--guest {
+  stroke: var(--vp-c-brand-1);
+}
+
+.diagram__box--planned {
+  fill: none;
+  stroke: var(--vp-c-text-3);
+  stroke-dasharray: 5 4;
+}
+
+.diagram__bridge {
+  fill: var(--vp-c-default-soft);
+}
+
+.diagram__line {
+  fill: none;
+  stroke: var(--vp-c-text-3);
+  stroke-width: 1.5;
+}
+
+.diagram__line--copy {
+  stroke-dasharray: 5 4;
+}
+
+.diagram__chart {
+  fill: none;
+  stroke: var(--vp-c-brand-1);
+  stroke-width: 2;
+}
+
+.diagram__arrow {
+  fill: var(--vp-c-text-3);
+}
+
+.diagram__name {
+  fill: var(--vp-c-text-1);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.diagram__text {
+  fill: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.diagram__text--strong {
+  fill: var(--vp-c-text-1);
+}
+
+.diagram__name--center,
+.diagram__text--center {
+  text-anchor: middle;
+}
+
+.diagram__text--end {
+  text-anchor: end;
+}
+
+.diagram__link {
+  text-decoration: none;
+}
+
+.diagram__link:hover > rect,
+.diagram__link:focus-visible > rect {
+  stroke: var(--vp-c-brand-1);
+  stroke-width: 3;
+}

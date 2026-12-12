@@ -1,6 +1,6 @@
 # Home lab
 
-The home lab: a Proxmox VE host with its guests today, a Kubernetes cluster of six machines in a mini rack in the
+The home lab: a Proxmox VE host with its guests today, a Kubernetes cluster of five machines in a mini rack in the
 long run. Everything here describes the lab as it is now; how it got there is in the change documents and in Git.
 
 ## Sections

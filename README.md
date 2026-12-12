@@ -1,6 +1,6 @@
 # home-lab
 
-Configuration, documentation and ideas of the home lab: a Proxmox VE host today, a Kubernetes cluster of six
+Configuration, documentation and ideas of the home lab: a Proxmox VE host today, a Kubernetes cluster of five
 machines in the long run. Managed with Ansible from the workstation VM.
 
 ## Layout
