@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, utimesSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,21 +38,46 @@ function sidebar(folder: string, depth: number): DefaultTheme.SidebarItem[] {
   return items;
 }
 
-function rebuildSidebarOnIndexChange(): Plugin {
+function restartSoon(): () => void {
   let timer: NodeJS.Timeout | undefined;
+  return () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const now = new Date();
+      utimesSync(configFile, now, now);
+    }, 300);
+  };
+}
+
+function rebuildSidebarOnIndexChange(): Plugin {
+  const restart = restartSoon();
   return {
     name: 'rebuild-sidebar-on-index-change',
     configureServer(server) {
       server.watcher.on('all', (event, file) => {
         const page = file.endsWith('.md') && !file.includes('node_modules');
-        if (!page || !(readme.test(file) || event === 'add' || event === 'unlink')) {
-          return;
+        if (page && (readme.test(file) || event === 'add' || event === 'unlink')) {
+          restart();
         }
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const now = new Date();
-          utimesSync(configFile, now, now);
-        }, 300);
+      });
+    },
+  };
+}
+
+function reloadRecentOnCommit(): Plugin {
+  const restart = restartSoon();
+  return {
+    name: 'reload-recent-on-commit',
+    configureServer(server) {
+      const head = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'logs/HEAD'], {
+        cwd: docs,
+        encoding: 'utf8',
+      }).trim();
+      server.watcher.add(head);
+      server.watcher.on('change', (file) => {
+        if (file === head) {
+          restart();
+        }
       });
     },
   };
@@ -79,12 +105,12 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [rebuildSidebarOnIndexChange()],
+    plugins: [rebuildSidebarOnIndexChange(), reloadRecentOnCommit()],
     server: { port: 5174, strictPort: true, watch: { ignored: ['**/.vitepress/dist/**', '**/.vitepress/cache/**'] } },
   },
   themeConfig: {
     search: { provider: 'local' },
     outline: [2, 3],
-    sidebar: [{ text: 'Home lab', link: '/' }, ...sidebar('.', 0)],
+    sidebar: [{ text: 'Home lab', link: '/' }, { text: 'Recently added', link: '/recent' }, ...sidebar('.', 0)],
   },
 });
