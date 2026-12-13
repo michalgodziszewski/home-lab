@@ -28,7 +28,7 @@ Lenovo ThinkCentre M720q, a 1-litre desktop computer.
 | Storage | Where | Size | Holds |
 |---|---|---|---|
 | `local` | `/var/lib/vz` on the system volume | 62 GB, shared with the system | nothing the lab needs |
-| `local-lvm` | thin pool `data` on the NVMe disk | 123 GB | the disks of the running guests and their snapshots |
+| `local-lvm` | thin pool `data` on the NVMe disk | 138 GB | the disks of the running guests and their snapshots |
 | `local-sata` | `/mnt/pve/local-sata`, the SATA disk | 234 GB | backups, the two templates, ISO images |
 
 `local-lvm` is **thin**: a guest's disk takes only the space the guest has written, so the disks together may be larger
@@ -39,8 +39,13 @@ a guest or a disk:
 sudo lvs pve/data                                         # Data%: how full the pool is
 ```
 
-About 32 GB of the NVMe disk belong to nothing yet: 16 GB free in the volume group `pve` (`sudo vgs`) and 16 GB outside
-the partitions.
+The disks of the VMs have `discard=on`, set by Ansible (`proxmox_guests_vm_discard` in
+`ansible/inventory/host_vars/pve.yml`), so the weekly `fstrim` inside a VM gives the space of deleted files back to the
+pool. How full the pool may get and how to free it: [Disk space](../runbooks/disk-space.md).
+
+The volume group `pve` keeps 1 GB free (`sudo vgs`), room to grow the pool's metadata. The 16 GB of the NVMe disk
+outside the partitions stay unused: taking them means changing the partition table of the running host, and the free
+space helps the disk wear evenly.
 
 ## Network
 

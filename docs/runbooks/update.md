@@ -34,14 +34,22 @@ apt list --upgradable                                     # only "Listing... Don
 
 ## The snapshot `pre-update`
 
-Each guest that was upgraded keeps one snapshot `pre-update` from its last update, until the next update replaces
-it. It is a point to go back to on the same disk, not a backup: the Sunday backups are in
-[Backup and restore](backup-restore.md).
+Each guest that was upgraded gets one snapshot `pre-update`, a point to go back to on the same disk, not a backup: the
+Sunday backups are in [Backup and restore](backup-restore.md).
 
 ```
 sudo pct listsnapshot 200
 sudo qm listsnapshot 101
 sudo lvs | grep -E "vm-(101|200)"                         # the snap_..._pre-update volumes and their size
+```
+
+Delete it once the update has proved good, after a few days of normal use and the next Sunday backup. A snapshot grows
+with every block the guest changes, and while it exists, deleted files inside the guest free nothing on the host (see
+[Disk space](disk-space.md)):
+
+```
+sudo pct delsnapshot 200 pre-update
+sudo qm delsnapshot 101 pre-update
 ```
 
 ## Undo an update of a guest
