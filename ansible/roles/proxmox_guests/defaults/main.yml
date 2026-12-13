@@ -1,3 +1,4 @@
 ---
 proxmox_guests_lxc: {}
 proxmox_guests_vm: {}
+proxmox_guests_vm_discard: {}

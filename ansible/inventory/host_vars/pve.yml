@@ -3,6 +3,8 @@ proxmox_guests_lxc:
   200: pihole
 proxmox_guests_vm:
   101: workstation
+proxmox_guests_vm_discard:
+  101: [scsi1]
 proxmox_backup_job_id: backup-07479dd1-162c
 proxmox_backup_job_vmids: [101, 200]
 proxmox_snapshots_lxc: "{{ proxmox_guests_lxc }}"
