@@ -78,6 +78,8 @@ jobs, replication and HA. Tested on 2026-12-05 with the backup of 2026-11-29.
 
 ## Restore from Google Drive
 
+The local restore test above does not validate the Google Drive copy. To check off-site recovery, download and restore the off-site archive as a separate exercise.
+
 When the host or its SATA disk is lost. On a reinstalled host, with rclone and the remote's configuration restored
 from Bitwarden:
 
