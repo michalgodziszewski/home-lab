@@ -1,1 +1,10 @@
 ansible_user: michal
+
+base_user_pubkeys:
+  - >-
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEFp3GMnugyGR0+OomIVM4MSF7ZwRYAVoNcFgGxEWqt6
+    home-lab agent (michal@workstation)
+  - >-
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHdc4cpI7y80lT6VOXZ+uCqOIr1CUU+Y6qd8KwXk9jgs
+    michal@windows
+base_user_revoked_pubkeys: []
