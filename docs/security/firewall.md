@@ -22,6 +22,7 @@ everything going out is allowed.
 | | 5173 | Learning Platform documentation |
 | | 5174 | home lab documentation |
 | | 5175 | learning site |
+| `docker-01` 192.168.0.22 | 22 | SSH |
 
 An open port shows as open in a scan only while a program listens on it.
 
@@ -35,9 +36,10 @@ program on the workstation is not visible in the LAN until its port is on the li
 | `/etc/pve/firewall/cluster.fw` | the main switch and the default policy: in `DROP`, out `ACCEPT` |
 | `/etc/pve/local/host.fw` | the rules of the host |
 | `/etc/pve/firewall/101.fw` | the rules of `workstation` |
+| `/etc/pve/firewall/102.fw` | the rules of `docker-01` |
 | `/etc/pve/firewall/200.fw` | the rules of `pihole` |
 
-- The role `proxmox_firewall` writes all four from the lists in `ansible/inventory/host_vars/pve.yml`. A change made in
+- The role `proxmox_firewall` writes all five from the lists in `ansible/inventory/host_vars/pve.yml`. A change made in
   the web UI is overwritten by the next run.
 - `host.fw` ends with `IN DROP`. Without it Proxmox opens 3128 (SPICE), 5900–5999 and 60000–60050 to the LAN by
   itself; rules are read from the top, so this one comes first.

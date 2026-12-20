@@ -9,8 +9,9 @@ unless a step says otherwise.
 |---|---|---|
 | `200 pihole` (LXC) | `local-sata`, the 2 newest | `gbackup:pihole` on Google Drive, encrypted, the 2 newest |
 | `101 workstation` (VM) | `local-sata`, the 2 newest | none: too big for the 15 GiB Drive; its code is on GitHub, its secrets in Bitwarden |
+| `102 docker-01` (VM) | `local-sata`, the 2 newest | none yet: no service holds data on it |
 
-- Sunday 03:00: the Proxmox backup job `backup-07479dd1-162c` (vzdump, mode snapshot, zstd) writes both guests to
+- Sunday 03:00: the Proxmox backup job `backup-07479dd1-162c` (vzdump, mode snapshot, zstd) writes every guest to
   `/mnt/pve/local-sata/dump/` and then deletes all but the 2 newest of each (`keep-last=2`).
 - Sunday 04:00: `sync-pihole-backup-gdrive.timer` starts `/usr/local/sbin/sync-pihole-backup-gdrive.sh`, which makes
   `gbackup:pihole` hold exactly the 2 newest pihole backups. Deleted files skip the Drive trash

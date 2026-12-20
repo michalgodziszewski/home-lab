@@ -1,4 +1,12 @@
 ---
+- name: Ensure the key lists cannot lock the admin user out
+  ansible.builtin.assert:
+    that:
+      - base_user_pubkeys | length > 0
+      - base_user_pubkeys | intersect(base_user_revoked_pubkeys) | length == 0
+    fail_msg: "base_user_pubkeys must not be empty and no key may be in both lists"
+    quiet: true
+
 - name: Ensure sudo is installed
   ansible.builtin.apt:
     name: sudo
@@ -11,11 +19,25 @@
     groups: sudo
     append: true
 
-- name: Ensure the lab key can log in as the admin user
+- name: Ensure the listed keys can log in as the admin user
   ansible.posix.authorized_key:
     user: "{{ base_user }}"
-    key: "{{ base_user_pubkey }}"
+    key: "{{ item }}"
     path: "/home/{{ base_user }}/.ssh/authorized_keys"
+    state: present
+  loop: "{{ base_user_pubkeys }}"
+  loop_control:
+    label: "{{ item.split()[2:] | join(' ') or '…' ~ item.split()[1][-8:] }}"
+
+- name: Ensure revoked keys cannot log in as the admin user
+  ansible.posix.authorized_key:
+    user: "{{ base_user }}"
+    key: "{{ item }}"
+    path: "/home/{{ base_user }}/.ssh/authorized_keys"
+    state: absent
+  loop: "{{ base_user_revoked_pubkeys }}"
+  loop_control:
+    label: "{{ item.split()[2:] | join(' ') or '…' ~ item.split()[1][-8:] }}"
 
 - name: Ensure the admin user can sudo without a password
   ansible.builtin.copy:

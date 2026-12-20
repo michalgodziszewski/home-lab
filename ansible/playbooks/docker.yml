@@ -1,0 +1,6 @@
+---
+- name: Run Docker on the container hosts
+  hosts: docker
+  become: true
+  roles:
+    - docker

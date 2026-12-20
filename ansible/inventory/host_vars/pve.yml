@@ -3,10 +3,12 @@ proxmox_guests_lxc:
   200: pihole
 proxmox_guests_vm:
   101: workstation
+  102: docker-01
 proxmox_guests_vm_discard:
   101: [scsi1]
+  102: [scsi0]
 proxmox_backup_job_id: backup-07479dd1-162c
-proxmox_backup_job_vmids: [101, 200]
+proxmox_backup_job_vmids: [101, 102, 200]
 proxmox_snapshots_lxc: "{{ proxmox_guests_lxc }}"
 proxmox_snapshots_vm: "{{ proxmox_guests_vm }}"
 proxmox_firewall_lan: 192.168.0.0/24
@@ -28,3 +30,5 @@ proxmox_firewall_guest_ports:
     - {port: 5173, proto: tcp, service: Learning Platform documentation}
     - {port: 5174, proto: tcp, service: home lab documentation}
     - {port: 5175, proto: tcp, service: learning site}
+  102:
+    - {port: 22, proto: tcp, service: SSH}
