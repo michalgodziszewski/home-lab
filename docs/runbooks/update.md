@@ -72,10 +72,11 @@ Needed when the update reports `pve: reboot needed (kernel … is installed, …
 it: DNS from `pihole` stops for about two minutes, and the workstation session ends.
 
 1. Save and close the work on the workstation.
-2. Check that both guests start with the host (`onboot: 1`); `pihole` starts first (`startup: order=10,up=10`):
+2. Check that every guest starts with the host (`onboot: 1`); `pihole` starts first (`startup: order=10,up=10`):
 
    ```
    sudo qm config 101 | grep onboot
+   sudo qm config 102 | grep onboot
    sudo pct config 200 | grep -E "onboot|startup"
    ```
 

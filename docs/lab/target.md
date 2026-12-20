@@ -20,7 +20,7 @@ warm air needs a way out.
 | Part | Today | Target |
 |---|---|---|
 | Computers | one, `pve` | five of the same model, ThinkCentre M720q |
-| What they run | Proxmox with two guests | Kubernetes: programs are spread over the machines and move when one of them fails |
+| What they run | Proxmox with three guests | Kubernetes: programs are spread over the machines and move when one of them fails |
 | Screen | none | 2U, statistics from Grafana |
 | Router | TP-Link | one that can split the home into separate networks (VLANs): the lab, the devices of the house, the guests |
 | Switch and patch panel | none in the lab | one port for each machine, the cables in order |
