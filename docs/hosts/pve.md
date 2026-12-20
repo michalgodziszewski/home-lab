@@ -60,6 +60,7 @@ space helps the disk wear evenly.
 |---|---|---|---|---|---|---|
 | 200 | `pihole` | LXC container | 1 | 1 GB | 8 GB on `local-lvm` | yes, first; 10 s before the next |
 | 101 | `workstation` | VM | 4 | 12 GB | 80 GB on `local-lvm` | yes |
+| 102 | [`docker-01`](docker-01.md) | VM | 4 | 6 GB | 40 GB on `local-lvm` | yes |
 | 800 | `tpl-ubuntu-lxc` | container template | 1 | 512 MB | 8 GB on `local-sata` | never: a template |
 | 801 | `tpl-ubuntu-server-vm` | VM template with cloud-init | 2 | 2 GB | 32 GB on `local-sata` | never: a template |
 

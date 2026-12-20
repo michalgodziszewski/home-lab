@@ -12,6 +12,7 @@ The network is `192.168.0.0/24`: every address from 192.168.0.1 to 192.168.0.254
 | 192.168.0.1 | the TP-Link router: the way to the Internet, DHCP, OpenVPN | the router's own settings |
 | 192.168.0.20 | [`pve`](../hosts/pve.md) | `/etc/network/interfaces` on the host |
 | 192.168.0.21 | [`pihole`](../hosts/pihole.md) | the container's configuration in Proxmox |
+| 192.168.0.22 | [`docker-01`](../hosts/docker-01.md) | cloud-init in Proxmox (`ipconfig0`) |
 | 192.168.0.150 | [`workstation`](../hosts/workstation.md) | the router, always the same |
 
 - **1–150 are static**: kept for machines that must be found under the same address every time. A new machine of the lab
@@ -31,7 +32,7 @@ The ports open on every machine are on the page [Firewall](../security/firewall.
 | `pihole.michtron.com` | 192.168.0.21 |
 
 These names live only in Pi-hole; nobody outside the house can ask for them. The domain `michtron.com` itself is kept at
-Cloudflare. The workstation has no name yet: use its address.
+Cloudflare. The workstation and `docker-01` have no name yet: use their addresses.
 
 ## How a name becomes an address
 
