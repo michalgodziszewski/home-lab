@@ -28,9 +28,9 @@ flowchart TB
         vmbr0 --- pihole["pihole · DNS"]
         vmbr0 --- workstation["workstation · Ansible, docs"]
         vmbr0 --- docker01["docker-01 · containers"]
-        nvme[("NVMe · the guests' disks")] -. "Sunday backup" .-> sata[("SATA · backups")]
+        nvme[("NVMe · the disks of the guests")] -.->|Sunday backup| sata[("SATA · backups")]
     end
-    sata -. "pihole, encrypted" .-> drive[("Google Drive")]
+    sata -.->|pihole, encrypted| drive[("Google Drive")]
 ```
 
 The addresses are private ones of the home network; no machine is reachable from the Internet.
